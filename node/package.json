@@ -1,0 +1,13 @@
+{
+  "name": "aipower-node-example",
+  "version": "0.1.0",
+  "description": "AIPower Node.js example — 16 AI models through one API",
+  "type": "module",
+  "scripts": {
+    "start": "node index.js"
+  },
+  "dependencies": {
+    "openai": "^4.77.0"
+  },
+  "license": "MIT"
+}
