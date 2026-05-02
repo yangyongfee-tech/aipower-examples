@@ -1,66 +1,125 @@
 # AIPower Examples
 
-Working example apps using [AIPower](https://aipower.me) — one API for 16 AI models (GPT-5, Claude, DeepSeek, Qwen, Gemini, and 11 more).
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+[![API Docs](https://img.shields.io/badge/docs-aipower.me-blue.svg)](https://aipower.me/docs)
+[![16 Models](https://img.shields.io/badge/models-16-green.svg)](https://aipower.me/models)
+[![OpenAI Compatible](https://img.shields.io/badge/SDK-OpenAI%20compatible-purple.svg)](https://aipower.me/docs)
 
-## 🚀 Quick Start
+Working code samples for [**AIPower**](https://aipower.me) — one OpenAI-compatible API for **16 AI models** (GPT-5, Claude Sonnet 4, Gemini 2.5, DeepSeek V3 + R1, Qwen, GLM, Kimi, Doubao, MiniMax).
 
-1. Get a free API key at [aipower.me](https://aipower.me) (10 free calls, no card)
-2. Pick an example below
-3. Set `AIPOWER_API_KEY` env var and run
+Pay with credit card, **WeChat Pay, or Alipay**. Start with 10 free calls — no signup card required.
 
-## 📦 Examples
+---
 
-| Example | Description | Tech |
-|---------|-------------|------|
-| [python/](python/) | Python starter — chat, streaming, smart routing | Python 3.8+ |
-| [node/](node/) | Node.js starter — async chat, tool calling | Node 18+ |
-| [nextjs-chatbot/](nextjs-chatbot/) | Full-stack chatbot with model switcher | Next.js 15 + Vercel AI SDK |
+## ⚡ 30-second quickstart
+
+```bash
+# 1. Get a free key at https://aipower.me (10 free calls, no card)
+export AIPOWER_API_KEY=sk-...
+
+# 2. cURL (no SDK needed)
+curl https://api.aipower.me/v1/chat/completions \
+  -H "Authorization: Bearer $AIPOWER_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "model": "auto",
+    "messages": [{"role": "user", "content": "Hello!"}]
+  }'
+```
+
+That's it. The `model="auto"` smart-router picks the cheapest model that can handle your prompt.
+
+---
+
+## 📦 Examples by language
+
+| Folder | Stack | What it shows |
+|--------|-------|---------------|
+| [`python/`](python/) | Python 3.8+ | Chat, streaming, smart-routing, fallback |
+| [`node/`](node/) | Node.js 18+ | Async chat, OpenAI SDK drop-in |
+| [`nextjs-chatbot/`](nextjs-chatbot/) | Next.js 15 + Vercel AI SDK | Full-stack chatbot with model switcher |
+
+> Want to see Go / Rust / Ruby? [Open an issue](https://github.com/yangyongfee-tech/aipower-examples/issues/new) — we'll add it.
+
+---
 
 ## 🌍 Why AIPower?
 
-- **16 models, one API** — GPT, Claude, DeepSeek, Qwen, GLM, Kimi, Doubao, Gemini
-- **OpenAI SDK compatible** — change one line of code
-- **Smart routing** — use `model="auto"` and let AI pick the best model
-- **Chinese AI models** — DeepSeek, Qwen, GLM, Kimi, Doubao available without Chinese accounts
-- **Cheapest in the industry** — GLM-4 Flash at $0.01/M tokens
-- **WeChat Pay** — pay in CNY/HKD alongside credit card
+| | OpenRouter | SiliconFlow | **AIPower** |
+|---|---|---|---|
+| Models | 200+ open-source | ~20 (Chinese only) | **16 curated (Western + Chinese)** |
+| Proprietary models (GPT, Claude) | ✅ | ❌ | ✅ |
+| Smart routing | ❌ | ❌ | ✅ (`model="auto"`) |
+| WeChat Pay / Alipay | ❌ | ✅ (CN only) | ✅ (USD/HKD/CNY) |
+| OpenAI SDK compatible | ✅ | ✅ | ✅ |
+| Free trial without card | $5 deposit required | 2M tokens/mo (DeepSeek only) | **10 free calls, no card** |
 
-## 💡 Common Patterns
+---
 
-### Smart routing (let AI pick)
+## 🎛️ Smart routing modes
+
+Use `model="auto-*"` to let AIPower pick the right model per request:
+
 ```python
-r = client.chat.completions.create(
-    model="auto",  # or auto-cheap, auto-code, auto-best
-    messages=[...],
-)
+client.chat.completions.create(model="auto", messages=[...])         # balance cost/quality
+client.chat.completions.create(model="auto-cheap", messages=[...])   # max savings
+client.chat.completions.create(model="auto-code", messages=[...])    # coding tasks → Claude Sonnet
+client.chat.completions.create(model="auto-fast", messages=[...])    # low-latency only
+client.chat.completions.create(model="auto-vision", messages=[...])  # multimodal-capable only
+client.chat.completions.create(model="auto-long", messages=[...])    # 200K+ context
 ```
 
-### Model fallback (reliability)
+Real-world usage shows **60–85 % cost reduction** vs always sending traffic to GPT-4 / Claude Opus.
+
+---
+
+## 💡 Common patterns
+
+### Cost-tiered routing (manual)
+```python
+# Use GLM-4 Flash for classification (~$0.01 / 1M tokens)
+# Use DeepSeek V3 for chat        (~$0.34 / 1M tokens)
+# Use Claude Sonnet 4 only when reasoning depth matters (~$3.60 / 1M tokens)
+```
+
+### Reliability fallback
 ```python
 try:
-    r = client.chat.completions.create(model="openai/gpt-5", ...)
-except:
-    r = client.chat.completions.create(model="deepseek/deepseek-chat", ...)
+    r = client.chat.completions.create(model="openai/gpt-5", messages=msgs)
+except Exception:
+    r = client.chat.completions.create(model="deepseek/deepseek-chat", messages=msgs)
 ```
 
-### Cost-optimized tiering
+### Mix Western + Chinese in one workflow
 ```python
-# Use GLM-4 Flash for classification ($0.01/M)
-# Use DeepSeek V3 for chat ($0.32/M)
-# Use Claude Opus only for complex tasks ($5.75/M)
+# Cheap classification with Qwen
+label = client.chat.completions.create(
+    model="qwen/qwen-plus", messages=[{"role":"user","content": classify_prompt}]
+).choices[0].message.content
+
+# Premium reasoning with Claude
+answer = client.chat.completions.create(
+    model="anthropic/claude-sonnet", messages=[{"role":"user","content": reason_prompt}]
+).choices[0].message.content
 ```
+
+---
 
 ## 📖 Documentation
 
-- [API Docs](https://aipower.me/docs)
-- [Model Rankings](https://aipower.me/rankings)
+- [API reference](https://aipower.me/docs)
 - [Pricing](https://aipower.me/pricing)
-- [Integrations](https://aipower.me/integrations) (Cursor, Continue, Cline, Open WebUI)
+- [Model rankings](https://aipower.me/rankings)
+- [Integrations](https://aipower.me/integrations) — Cursor · Continue.dev · Cline · Open WebUI · Aider
+
+---
 
 ## 🤝 Contributing
 
-PRs welcome. Add your example and open a PR.
+PRs welcome. Add a new language example or use-case demo, then open a PR.
+
+If you build something cool with AIPower, open an issue with the link — we'll feature it in the README.
 
 ## 📄 License
 
-MIT
+MIT — use freely.
