@@ -36,10 +36,24 @@ That's it. The `model="auto"` smart-router picks the cheapest model that can han
 | Folder | Stack | What it shows |
 |--------|-------|---------------|
 | [`python/`](python/) | Python 3.8+ | Chat, streaming, smart-routing, fallback |
+| [`python/anthropic_native.py`](python/anthropic_native.py) | Python + `anthropic` SDK | **Claude via Anthropic-native API** (the path Claude Code uses) |
 | [`node/`](node/) | Node.js 18+ | Async chat, OpenAI SDK drop-in |
+| [`node/anthropic_native.js`](node/anthropic_native.js) | Node + `@anthropic-ai/sdk` | **Claude via Anthropic-native API** with streaming + tool use |
+| [`curl/anthropic_messages.sh`](curl/anthropic_messages.sh) | shell + curl | Direct `/anthropic/v1/messages` requests, both auth styles |
 | [`nextjs-chatbot/`](nextjs-chatbot/) | Next.js 15 + Vercel AI SDK | Full-stack chatbot with model switcher |
 
 > Want to see Go / Rust / Ruby? [Open an issue](https://github.com/yangyongfee-tech/aipower-examples/issues/new) — we'll add it.
+
+### Two API shapes — pick the one your tool expects
+
+AIPower exposes Claude through **two endpoints** so any tool works:
+
+| Endpoint | Use when | Model parameter |
+|---|---|---|
+| `https://api.aipower.me/v1` (OpenAI-compat) | Your tool uses the OpenAI SDK | `"anthropic/claude-sonnet"` |
+| `https://api.aipower.me/anthropic` (Anthropic-native) | Your tool uses the Anthropic SDK or **Claude Code** CLI | `"claude-sonnet-4-20250514"` |
+
+For Claude Code: set `ANTHROPIC_BASE_URL=https://api.aipower.me/anthropic` and `ANTHROPIC_API_KEY=sk-aipower-...` then run `claude`. Full guide: [aipower.me/claude-code-china](https://aipower.me/claude-code-china).
 
 ---
 
